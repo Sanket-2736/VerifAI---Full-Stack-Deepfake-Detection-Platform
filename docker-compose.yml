@@ -1,0 +1,57 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: verifai-backend
+    env_file:
+      - .env
+    environment:
+      - BACKEND_HOST=${BACKEND_HOST}
+      - BACKEND_PORT=${BACKEND_PORT}
+      - ML_MODEL_URL=${ML_MODEL_URL}
+      - DOCKER_MANAGER_URL=${DOCKER_MANAGER_URL}
+    ports:
+      - "${BACKEND_PORT}:8000"
+    depends_on:
+      - ml_model
+      - docker_manager
+
+  ml_model:
+    build:
+      context: ./ml_model
+    container_name: verifai-ml-model
+    env_file:
+      - .env
+    environment:
+      - ML_MODEL_HOST=${ML_MODEL_HOST}
+      - ML_MODEL_PORT=${ML_MODEL_PORT}
+      - DETECTION_THRESHOLD=${DETECTION_THRESHOLD}
+    ports:
+      - "${ML_MODEL_PORT}:8002"
+
+  docker_manager:
+    build:
+      context: ./docker_manager
+    container_name: verifai-docker-manager
+    env_file:
+      - .env
+    environment:
+      - DOCKER_MANAGER_HOST=${DOCKER_MANAGER_HOST}
+      - DOCKER_MANAGER_PORT=${DOCKER_MANAGER_PORT}
+    ports:
+      - "${DOCKER_MANAGER_PORT}:8001"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: verifai-frontend
+    env_file:
+      - .env
+    environment:
+      - FRONTEND_HOST=${FRONTEND_HOST}
+      - FRONTEND_PORT=${FRONTEND_PORT}
+      - VITE_BACKEND_URL=${VITE_BACKEND_URL}
+    ports:
+      - "${FRONTEND_PORT}:3000"
+    depends_on:
+      - backend
